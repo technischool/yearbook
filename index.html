@@ -9,10 +9,6 @@
     <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&display=swap" rel="stylesheet">
     <style>
         /* Official clean military-style Hebrew font (Heebo) */
-
-        /* ===========================
-           BASE RESET & DESIGN TOKENS
-           =========================== */
         *, *::before, *::after {
             box-sizing: border-box;
             margin: 0;
@@ -54,9 +50,6 @@
             direction: rtl;
         }
 
-        /* ===========================
-           SPLIT-SCREEN LAYOUT (RTL)
-           =========================== */
         .app-shell {
             display: flex;
             flex-direction: row;
@@ -65,7 +58,6 @@
             overflow: hidden;
         }
 
-        /* RIGHT SIDE: Control Panel */
         .sidebar {
             width: 440px;
             min-width: 340px;
@@ -99,7 +91,6 @@
             color: #cbd5e1;
         }
 
-        /* Tabs */
         .tabs-bar {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
@@ -137,7 +128,6 @@
             box-shadow: var(--shadow-sm);
         }
 
-        /* Scrollable Panel Body */
         .sidebar-body {
             flex: 1;
             overflow-y: auto;
@@ -164,7 +154,6 @@
             display: flex;
         }
 
-        /* Cards & Banners */
         .card {
             background: var(--slate-50);
             border: 1px solid var(--slate-200);
@@ -193,7 +182,6 @@
             border-radius: var(--radius-md);
         }
 
-        /* Form Inputs */
         .field {
             display: flex;
             flex-direction: column;
@@ -226,7 +214,6 @@
             box-shadow: 0 0 0 3px rgba(26, 67, 138, 0.14);
         }
 
-        /* Buttons */
         .btn {
             display: inline-flex;
             align-items: center;
@@ -299,7 +286,6 @@
             flex-wrap: wrap;
         }
 
-        /* Preset Swatches */
         .preset-grid {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
@@ -334,7 +320,6 @@
             color: var(--slate-700);
         }
 
-        /* Emblem Uploader Row */
         .emblem-row {
             display: flex;
             align-items: center;
@@ -380,7 +365,6 @@
             margin-bottom: 5px;
         }
 
-        /* Person Editor Item (Staff / Students) */
         .person-item {
             display: flex;
             align-items: center;
@@ -438,7 +422,6 @@
             flex-shrink: 0;
         }
 
-        /* Class Sub-tabs */
         .class-tabs {
             display: flex;
             flex-direction: column;
@@ -479,7 +462,6 @@
             border-right: 3px solid var(--gold-500);
         }
 
-        /* LEFT SIDE: Live Preview Area */
         .preview-area {
             flex: 1;
             height: 100%;
@@ -499,6 +481,7 @@
             color: #f8fafc;
             flex-shrink: 0;
             gap: 12px;
+            flex-wrap: wrap;
         }
 
         .preview-meta {
@@ -513,6 +496,43 @@
         .preview-meta span {
             font-size: 11px;
             color: #94a3b8;
+        }
+
+        .toolbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .save-status {
+            font-size: 11px;
+            color: #cbd5e1;
+            margin-left: 4px;
+        }
+        .save-status.unsaved {
+            color: #fde047;
+            font-weight: 700;
+        }
+
+        .btn-save {
+            background: #0f766e;
+            color: #ffffff;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 800;
+            padding: 10px 18px;
+            border-radius: var(--radius-md);
+            border: 1px solid #14b8a6;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .btn-save:hover:not(:disabled) {
+            background: #115e59;
+        }
+        .btn-save:disabled {
+            opacity: 0.65;
+            cursor: wait;
         }
 
         .btn-export {
@@ -548,13 +568,12 @@
             width: auto;
             height: auto;
             aspect-ratio: 16 / 9;
-            background: #e0f2fe;
+            background: #071224;
             border-radius: 6px;
             box-shadow: var(--shadow-lg);
             display: block;
         }
 
-        /* Toast Notification */
         .toast {
             position: fixed;
             bottom: 20px;
@@ -578,7 +597,6 @@
             transform: translateY(0);
         }
 
-        /* Responsive Mobile Stacking */
         @media (max-width: 960px) {
             html, body {
                 overflow: auto;
@@ -604,9 +622,7 @@
 </head>
 <body>
     <div class="app-shell">
-        <!-- ===========================
-             RIGHT PANEL: CONTROLS (RTL)
-             =========================== -->
+        <!-- RIGHT PANEL: CONTROLS (RTL) -->
         <aside class="sidebar">
             <header class="sidebar-header">
                 <h1>מחולל תמונת מחזור 4K</h1>
@@ -744,18 +760,22 @@
             </div>
         </aside>
 
-        <!-- ===========================
-             LEFT PANEL: LIVE 4K CANVAS
-             =========================== -->
+        <!-- LEFT PANEL: LIVE 4K CANVAS -->
         <main class="preview-area">
             <div class="preview-toolbar">
                 <div class="preview-meta">
                     <strong>תצוגה מקדימה חיה (4K UHD • 3840×2160)</strong>
                     <span>כל שינוי בשמות, בדרגות, בתמונות או בכמות האנשים מתעדכן מיד</span>
                 </div>
-                <button type="button" id="btn-export" class="btn-export">
-                    הורד תמונת מחזור (4K PNG)
-                </button>
+                <div class="toolbar-actions">
+                    <span id="save-status" class="save-status">טוען נתונים...</span>
+                    <button type="button" id="btn-save" class="btn-save">
+                        💾 שמור שינויים באתר
+                    </button>
+                    <button type="button" id="btn-export" class="btn-export">
+                        הורד תמונת מחזור (4K PNG)
+                    </button>
+                </div>
             </div>
             <div class="canvas-stage">
                 <canvas id="yearbookCanvas" width="3840" height="2160"></canvas>
@@ -765,13 +785,24 @@
 
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-    <script>
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
         (function () {
             "use strict";
 
             // True 4K UHD 16:9 canvas dimensions
             const CANVAS_W = 3840;
             const CANVAS_H = 2160;
+
+            let db = null;
+            let auth = null;
+            let currentUser = null;
+            let appId = typeof __app_id !== "undefined" ? __app_id : "default-app-id";
+            let hasUnsavedChanges = false;
+            let renderQueued = false;
 
             const BG_PRESETS = {
                 "iaf-sky": {
@@ -829,6 +860,7 @@
                     isDark: true
                 }
             };
+
             // 14 leadership roles for Row 1 (right to left; index 7 = Base Commander dead-center)
             const DEFAULT_ROW1_ROLES = [
                 "רכזת בגרויות וכ\"א",
@@ -866,7 +898,6 @@
                     img: null
                 })),
 
-                // Dynamic Row 2 array (starts with 14 default slots, auto-balanced symmetrically around center emblem)
                 row2: Array.from({ length: 14 }, (_, i) => ({
                     rank: "",
                     name: `מורה / מדריך ${i + 1}`,
@@ -874,7 +905,6 @@
                     img: null
                 })),
 
-                // RTL display order: 0 = Right, 1 = Center, 2 = Left
                 classes: [
                     {
                         name: "יד'1 - מכונות תעופה",
@@ -895,9 +925,29 @@
             };
 
             let canvas, ctx;
-            let renderQueued = false;
 
-            function scheduleRender() {
+            function setUnsaved(flag) {
+                hasUnsavedChanges = flag;
+                const statusEl = document.getElementById("save-status");
+                if (!statusEl) return;
+                if (flag) {
+                    statusEl.textContent = "● יש שינויים שלא נשמרו";
+                    statusEl.classList.add("unsaved");
+                } else {
+                    statusEl.textContent = "✓ הכל שמור באתר";
+                    statusEl.classList.remove("unsaved");
+                }
+            }
+
+            window.addEventListener("beforeunload", (e) => {
+                if (hasUnsavedChanges) {
+                    e.preventDefault();
+                    e.returnValue = "";
+                }
+            });
+
+            function scheduleRender(markDirty = true) {
+                if (markDirty) setUnsaved(true);
                 if (renderQueued) return;
                 renderQueued = true;
                 requestAnimationFrame(() => {
@@ -933,6 +983,216 @@
                 });
             }
 
+            function loadImageFromSrc(src) {
+                return new Promise((resolve) => {
+                    if (!src) {
+                        resolve(null);
+                        return;
+                    }
+                    const img = new Image();
+                    img.onload = () => resolve(img);
+                    img.onerror = () => resolve(null);
+                    img.src = src;
+                });
+            }
+
+            function compressImg(img, maxDim = 260, quality = 0.68) {
+                if (!img || !img.width || !img.height) return null;
+                const ratio = img.width / img.height;
+                let w = maxDim;
+                let h = maxDim;
+                if (ratio > 1) {
+                    h = Math.round(maxDim / ratio);
+                } else {
+                    w = Math.round(maxDim * ratio);
+                }
+                const c = document.createElement("canvas");
+                c.width = w;
+                c.height = h;
+                const cctx = c.getContext("2d");
+                cctx.drawImage(img, 0, 0, w, h);
+                return c.toDataURL("image/jpeg", quality);
+            }
+
+            async function initCloudStorage() {
+                try {
+                    if (typeof __firebase_config === "undefined") {
+                        setUnsaved(false);
+                        return;
+                    }
+                    const firebaseConfig = JSON.parse(__firebase_config);
+                    const app = initializeApp(firebaseConfig);
+                    auth = getAuth(app);
+                    db = getFirestore(app);
+
+                    if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+                        await signInWithCustomToken(auth, __initial_auth_token);
+                    } else {
+                        await signInAnonymously(auth);
+                    }
+                    currentUser = auth.currentUser;
+                    if (currentUser) {
+                        await loadFromCloud();
+                    }
+                } catch (err) {
+                    console.error("Cloud init error:", err);
+                    const statusEl = document.getElementById("save-status");
+                    if (statusEl) statusEl.textContent = "מצב עבודה מקומי";
+                }
+            }
+
+            async function saveToCloud() {
+                if (!db || !currentUser) {
+                    showToast("לא ניתן להתחבר לשרת השמירה כרגע");
+                    return;
+                }
+                const btn = document.getElementById("btn-save");
+                if (btn) {
+                    btn.disabled = true;
+                    btn.textContent = "שומר...";
+                }
+                try {
+                    const payload = {
+                        title: state.title,
+                        subtitle: state.subtitle,
+                        year: state.year,
+                        bgPreset: state.bgPreset,
+                        customBg: compressImg(state.customBgImg, 960, 0.72),
+                        logoRight: compressImg(state.logoRightImg, 240, 0.8),
+                        logoLeft: compressImg(state.logoLeftImg, 240, 0.8),
+                        logoCenter: compressImg(state.logoCenterImg, 260, 0.8),
+                        row1: JSON.stringify(state.row1.map(p => ({
+                            rank: p.rank || "",
+                            name: p.name || "",
+                            role: p.role || "",
+                            img: compressImg(p.img, 180, 0.65)
+                        }))),
+                        row2: JSON.stringify(state.row2.map(p => ({
+                            rank: p.rank || "",
+                            name: p.name || "",
+                            role: p.role || "",
+                            img: compressImg(p.img, 160, 0.62)
+                        }))),
+                        classes: JSON.stringify(state.classes.map(cls => ({
+                            name: cls.name,
+                            commander: {
+                                rank: cls.commander.rank || "",
+                                name: cls.commander.name || "",
+                                role: cls.commander.role || "",
+                                img: compressImg(cls.commander.img, 180, 0.65)
+                            },
+                            students: cls.students.map(s => ({
+                                name: s.name || "",
+                                img: compressImg(s.img, 140, 0.6)
+                            }))
+                        }))),
+                        updatedAt: Date.now()
+                    };
+
+                    const docRef = doc(db, "artifacts", appId, "public", "data", "yearbook_state", "latest");
+                    await setDoc(docRef, payload);
+                    setUnsaved(false);
+                    showToast("הנתונים נשמרו בהצלחה ויופיעו לכל מי שייכנס לאתר!");
+                } catch (err) {
+                    console.error("Save error:", err);
+                    showToast("שגיאה בשמירה (ייתכן שיש יותר מדי תמונות כבדות)");
+                } finally {
+                    if (btn) {
+                        btn.disabled = false;
+                        btn.textContent = "💾 שמור שינויים באתר";
+                    }
+                }
+            }
+
+            async function loadFromCloud() {
+                if (!db || !currentUser) return;
+                try {
+                    const docRef = doc(db, "artifacts", appId, "public", "data", "yearbook_state", "latest");
+                    const snap = await getDoc(docRef);
+                    if (!snap.exists()) {
+                        setUnsaved(false);
+                        return;
+                    }
+                    const data = snap.data();
+
+                    state.title = data.title ?? state.title;
+                    state.subtitle = data.subtitle ?? state.subtitle;
+                    state.year = data.year ?? state.year;
+                    state.bgPreset = data.bgPreset ?? state.bgPreset;
+
+                    document.getElementById("input-title").value = state.title;
+                    document.getElementById("input-subtitle").value = state.subtitle;
+                    document.getElementById("input-year").value = state.year;
+
+                    document.querySelectorAll(".preset-btn").forEach((b) => {
+                        b.classList.toggle("active", b.dataset.preset === state.bgPreset);
+                    });
+
+                    state.customBgImg = await loadImageFromSrc(data.customBg);
+                    document.getElementById("btn-rm-bg").style.display = state.customBgImg ? "inline-block" : "none";
+
+                    state.logoRightImg = await loadImageFromSrc(data.logoRight);
+                    if (state.logoRightImg) {
+                        document.getElementById("thumb-logo-right").innerHTML = `<img src="${state.logoRightImg.src}" alt="">`;
+                        document.getElementById("btn-rm-logo-right").style.display = "inline-block";
+                    }
+                    state.logoLeftImg = await loadImageFromSrc(data.logoLeft);
+                    if (state.logoLeftImg) {
+                        document.getElementById("thumb-logo-left").innerHTML = `<img src="${state.logoLeftImg.src}" alt="">`;
+                        document.getElementById("btn-rm-logo-left").style.display = "inline-block";
+                    }
+                    state.logoCenterImg = await loadImageFromSrc(data.logoCenter);
+                    if (state.logoCenterImg) {
+                        document.getElementById("thumb-logo-center").innerHTML = `<img src="${state.logoCenterImg.src}" alt="">`;
+                        document.getElementById("btn-rm-logo-center").style.display = "inline-block";
+                    }
+
+                    if (data.row1) {
+                        const arr1 = JSON.parse(data.row1);
+                        state.row1 = await Promise.all(arr1.map(async (p) => ({
+                            rank: p.rank || "",
+                            name: p.name || "",
+                            role: p.role || "",
+                            img: await loadImageFromSrc(p.img)
+                        })));
+                    }
+                    if (data.row2) {
+                        const arr2 = JSON.parse(data.row2);
+                        state.row2 = await Promise.all(arr2.map(async (p) => ({
+                            rank: p.rank || "",
+                            name: p.name || "",
+                            role: p.role || "",
+                            img: await loadImageFromSrc(p.img)
+                        })));
+                    }
+                    if (data.classes) {
+                        const arrC = JSON.parse(data.classes);
+                        state.classes = await Promise.all(arrC.map(async (cls) => ({
+                            name: cls.name,
+                            commander: {
+                                rank: cls.commander.rank || "",
+                                name: cls.commander.name || "",
+                                role: cls.commander.role || "",
+                                img: await loadImageFromSrc(cls.commander.img)
+                            },
+                            students: await Promise.all((cls.students || []).map(async (s) => ({
+                                name: s.name || "",
+                                img: await loadImageFromSrc(s.img)
+                            })))
+                        })));
+                    }
+
+                    renderRow1List();
+                    renderRow2List();
+                    renderClassUI();
+                    renderCanvas();
+                    setUnsaved(false);
+                    showToast("הגרסה השמורה האחרונה נטענה בהצלחה!");
+                } catch (err) {
+                    console.error("Load error:", err);
+                }
+            }
+
             // ===========================
             // CANVAS DRAWING PRIMITIVES
             // ===========================
@@ -950,7 +1210,6 @@
             function drawEmblemClean(cx, cy, maxSize, img, placeholderText, isDarkBg) {
                 ctx.save();
                 if (img && img.width > 0 && img.height > 0) {
-                    // Clean emblem only: NO box, NO label underneath
                     ctx.shadowColor = "rgba(0, 12, 36, 0.30)";
                     ctx.shadowBlur = 18;
                     ctx.shadowOffsetY = 6;
@@ -1001,12 +1260,10 @@
 
                 ctx.save();
 
-                // Soft shadow around frame
                 ctx.shadowColor = isHighlight ? "rgba(11, 31, 66, 0.42)" : "rgba(6, 17, 36, 0.25)";
                 ctx.shadowBlur = isHighlight ? 22 : 12;
                 ctx.shadowOffsetY = isHighlight ? 8 : 5;
 
-                // Outer frame
                 ctx.fillStyle = isHighlight ? "#fffdf5" : "#ffffff";
                 drawRoundedRect(x - pad, y - pad, w + pad * 2, h + pad * 2, radius);
                 ctx.fill();
@@ -1016,7 +1273,6 @@
                 ctx.lineWidth = isHighlight ? 4 : 2;
                 ctx.stroke();
 
-                // Clipped image / silhouette placeholder
                 ctx.save();
                 drawRoundedRect(x, y, w, h, Math.max(4, radius - 4));
                 ctx.clip();
@@ -1045,7 +1301,6 @@
                     ctx.fillStyle = bgGrad;
                     ctx.fillRect(x, y, w, h);
 
-                    // Crisp avatar silhouette
                     ctx.fillStyle = "#64748b";
                     ctx.beginPath();
                     ctx.arc(cx, y + h * 0.36, w * 0.21, 0, Math.PI * 2);
@@ -1057,19 +1312,16 @@
                 }
                 ctx.restore();
 
-                // Subtle inner border
                 ctx.strokeStyle = "rgba(11, 31, 66, 0.14)";
                 ctx.lineWidth = 1.5;
                 drawRoundedRect(x, y, w, h, Math.max(4, radius - 4));
                 ctx.stroke();
 
-                // Dark translucent nameplate pill
                 const rankText = (showRank && person && person.rank) ? person.rank.trim() : "";
                 const nameText = (person && person.name) ? person.name.trim() : "";
                 const roleText = (showRole && person && person.role) ? person.role.trim() : "";
                 const hasRank = rankText.length > 0;
                 const hasRole = roleText.length > 0;
-
                 const combinedRankName = (inlineRankName && hasRank) ? `${rankText} ${nameText}`.trim() : nameText;
 
                 let pillW = Math.max(w + 26, minPillW);
@@ -1186,7 +1438,6 @@
                 ctx.lineWidth = 2.5;
                 ctx.stroke();
 
-                // Gold bottom accent bar
                 ctx.fillStyle = "rgba(226, 190, 71, 0.85)";
                 drawRoundedRect(cx - w * 0.28, cy + h / 2 - 5, w * 0.56, 3.5, 2);
                 ctx.fill();
@@ -1206,11 +1457,10 @@
             // ===========================
             function renderCanvas() {
                 if (!ctx) return;
-                const preset = BG_PRESETS[state.bgPreset] || BG_PRESETS["iaf-sky"];
+                const preset = BG_PRESETS[state.bgPreset] || BG_PRESETS["cyber-grid"];
 
                 ctx.clearRect(0, 0, CANVAS_W, CANVAS_H);
 
-                // 1. Background
                 if (state.customBgImg && state.customBgImg.width > 0) {
                     const img = state.customBgImg;
                     const imgRatio = img.width / img.height;
@@ -1236,7 +1486,6 @@
                     ctx.fillStyle = bgGrad;
                     ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
 
-                    // Subtle aviation diagonal sheen
                     ctx.save();
                     ctx.fillStyle = preset.sheen;
                     ctx.beginPath();
@@ -1248,7 +1497,6 @@
                     ctx.fill();
                     ctx.restore();
 
-                    // Optional tech/circuit lines & subtle gold border frame
                     if (preset.hasCircuits || preset.hasGrid) {
                         ctx.save();
                         ctx.strokeStyle = preset.hasCircuits ? "rgba(226, 190, 71, 0.10)" : "rgba(148, 163, 184, 0.09)";
@@ -1281,7 +1529,6 @@
                     }
                 }
 
-                // 2. Top Header & 2 Clean Corner Emblems
                 const headerCenterY = 170;
                 drawEmblemClean(CANVAS_W - 265, headerCenterY, 240, state.logoRightImg, "סמל בסיס", preset.isDark);
                 drawEmblemClean(265, headerCenterY, 240, state.logoLeftImg, "סמל ביסה״ת", preset.isDark);
@@ -1291,7 +1538,6 @@
                 ctx.textBaseline = "middle";
                 ctx.direction = "rtl";
 
-                // Main Title
                 ctx.font = '900 100px "Heebo", "Segoe UI", Arial, sans-serif';
                 ctx.lineWidth = 10;
                 ctx.strokeStyle = preset.titleStroke;
@@ -1302,7 +1548,6 @@
                 ctx.shadowOffsetY = 4;
                 ctx.fillText(state.title, CANVAS_W / 2, 112);
 
-                // Subtitle
                 ctx.font = '800 66px "Heebo", "Segoe UI", Arial, sans-serif';
                 ctx.lineWidth = 7;
                 ctx.strokeStyle = preset.titleStroke;
@@ -1310,7 +1555,6 @@
                 ctx.fillStyle = preset.subtitleFill;
                 ctx.fillText(state.subtitle, CANVAS_W / 2, 206);
 
-                // Academic Year Pill Badge
                 if (state.year && state.year.trim()) {
                     const yrW = 260;
                     const yrH = 54;
@@ -1332,8 +1576,6 @@
                 }
                 ctx.restore();
 
-                // 3. Row 1: 14 Command Slots — Base Commander (index 7) anchored DEAD-CENTER at CANVAS_W / 2
-                //    Right side has 7 items (indices 6 down to 0); Left side has 6 items (indices 8 to 13)
                 const centerIdx = 7;
                 const r1Gap = 228;
                 const r1Y = 472;
@@ -1354,7 +1596,6 @@
                     });
                 });
 
-                // 4. Row 2: Dynamic Teachers & Instructors balanced symmetrically around clean center College Emblem
                 const r2Y = 824;
                 const halfRight = Math.ceil(state.row2.length / 2);
                 const rightTeachers = state.row2.slice(0, halfRight);
@@ -1389,7 +1630,6 @@
                     });
                 });
 
-                // 5. Three Classes Section (RTL: 0=Right, 1=Center, 2=Left)
                 const colWidth = 1140;
                 const colGap = 110;
                 const totalW = colWidth * 3 + colGap * 2;
@@ -1399,7 +1639,6 @@
                     const colLeftX = startLeftX + (2 - idx) * (colWidth + colGap);
                     const colCenterX = colLeftX + colWidth / 2;
 
-                    // Semi-transparent glassmorphic container card around each class
                     const cardX = colLeftX - 18;
                     const cardY = 1280;
                     const cardW = colWidth + 36;
@@ -1413,7 +1652,6 @@
                     ctx.stroke();
                     ctx.restore();
 
-                    // Commander portrait centered well above banner so inline nameplate never clips behind banner
                     const cmdX = colCenterX;
                     const cmdY = 1090;
                     drawPortrait(cmdX, cmdY, 124, 152, cls.commander, {
@@ -1426,10 +1664,8 @@
                         roleFontSize: 14
                     });
 
-                    // Navy/Silver gradient track banner perched cleanly on top edge of class card
                     drawClassBanner(colCenterX, 1280, 760, 74, cls.name);
 
-                    // Dynamic Student Grid
                     const count = cls.students.length;
                     if (count === 0) return;
 
@@ -1597,7 +1833,7 @@
                         isHighlight: i === 7,
                         showRank: true,
                         showRole: true,
-                        onUpdate: scheduleRender
+                        onUpdate: () => scheduleRender(true)
                     }));
                 });
             }
@@ -1620,313 +1856,4 @@
                         leftHead.textContent = `צד שמאל (${state.row2.length - halfRight})`;
                         container.appendChild(leftHead);
                     }
-                    container.appendChild(createPersonItem(p, {
-                        indexLabel: String(i + 1),
-                        isHighlight: false,
-                        showRank: false,
-                        showRole: true,
-                        onRemove: () => {
-                            state.row2.splice(i, 1);
-                            renderRow2List();
-                            scheduleRender();
-                        },
-                        onUpdate: scheduleRender
-                    }));
-                });
-            }
-
-            function renderClassUI() {
-                const selector = document.getElementById("class-selector");
-                const editor = document.getElementById("class-editor");
-                selector.innerHTML = "";
-                editor.innerHTML = "";
-
-                state.classes.forEach((cls, idx) => {
-                    const pill = document.createElement("button");
-                    pill.type = "button";
-                    pill.className = "class-pill" + (idx === state.activeClassIdx ? " active" : "");
-                    pill.textContent = `${cls.name} (${cls.students.length} תלמידים)`;
-                    pill.addEventListener("click", () => {
-                        state.activeClassIdx = idx;
-                        renderClassUI();
-                    });
-                    selector.appendChild(pill);
-                });
-
-                const cls = state.classes[state.activeClassIdx];
-
-                // Settings Card
-                const settingsCard = document.createElement("div");
-                settingsCard.className = "card";
-
-                const title = document.createElement("div");
-                title.className = "card-title";
-                title.textContent = `הגדרות כיתה: ${cls.name}`;
-                settingsCard.appendChild(title);
-
-                // Count Selector (15-30)
-                const countField = document.createElement("div");
-                countField.className = "field";
-                const countLabel = document.createElement("label");
-                countLabel.textContent = "בחירה מהירה של כמות תלמידים (15 עד 30)";
-                const countSelect = document.createElement("select");
-                for (let n = 15; n <= 30; n++) {
-                    const opt = document.createElement("option");
-                    opt.value = String(n);
-                    opt.textContent = `${n} תלמידים`;
-                    if (n === cls.students.length) opt.selected = true;
-                    countSelect.appendChild(opt);
-                }
-                countSelect.addEventListener("change", () => {
-                    const target = parseInt(countSelect.value, 10);
-                    while (cls.students.length < target) {
-                        cls.students.push({ name: `תלמיד/ה ${cls.students.length + 1}`, img: null });
-                    }
-                    if (cls.students.length > target) {
-                        cls.students.length = target;
-                    }
-                    renderClassUI();
-                    scheduleRender();
-                });
-                countField.appendChild(countLabel);
-                countField.appendChild(countSelect);
-                settingsCard.appendChild(countField);
-
-                // Bulk upload
-                const bulkLabel = document.createElement("label");
-                bulkLabel.className = "btn btn-primary file-label";
-                bulkLabel.textContent = "העלאה מרוכזת של תמונות תלמידים";
-                const bulkInput = document.createElement("input");
-                bulkInput.type = "file";
-                bulkInput.accept = "image/*";
-                bulkInput.multiple = true;
-                bulkInput.className = "hidden-file";
-                bulkInput.addEventListener("change", async () => {
-                    const files = Array.from(bulkInput.files || []);
-                    if (!files.length) return;
-                    let loaded = 0;
-                    for (let i = 0; i < files.length; i++) {
-                        if (i >= cls.students.length) {
-                            cls.students.push({ name: `תלמיד/ה ${i + 1}`, img: null });
-                        }
-                        const img = await loadImageFromFile(files[i]);
-                        if (img) {
-                            cls.students[i].img = img;
-                            const cleanName = files[i].name.replace(/\.[^/.]+$/, "").replace(/[_-]+/g, " ").trim();
-                            if (cleanName) cls.students[i].name = cleanName;
-                            loaded++;
-                        }
-                    }
-                    bulkInput.value = "";
-                    renderClassUI();
-                    scheduleRender();
-                    showToast(`נטענו ${loaded} תמונות לכיתת ${cls.name}`);
-                });
-                bulkLabel.appendChild(bulkInput);
-                settingsCard.appendChild(bulkLabel);
-
-                // Dynamic Add Student button
-                const addStdBtn = document.createElement("button");
-                addStdBtn.type = "button";
-                addStdBtn.className = "btn btn-add";
-                addStdBtn.textContent = "+ הוסף תלמיד";
-                addStdBtn.addEventListener("click", () => {
-                    cls.students.push({ name: `תלמיד/ה ${cls.students.length + 1}`, img: null });
-                    renderClassUI();
-                    scheduleRender();
-                });
-                settingsCard.appendChild(addStdBtn);
-
-                editor.appendChild(settingsCard);
-
-                // Commander / Track Head Card
-                const cmdHeading = document.createElement("div");
-                cmdHeading.className = "sub-heading";
-                cmdHeading.textContent = "מפקד/ת הקורס / ראש המגמה (מעל התלמידים)";
-                editor.appendChild(cmdHeading);
-
-                editor.appendChild(createPersonItem(cls.commander, {
-                    indexLabel: "מפקד",
-                    isHighlight: true,
-                    showRank: true,
-                    showRole: true,
-                    onUpdate: scheduleRender
-                }));
-
-                // Students List
-                const stdHeading = document.createElement("div");
-                stdHeading.className = "sub-heading";
-                stdHeading.style.marginTop = "6px";
-                stdHeading.textContent = `רשימת תלמידים (${cls.students.length})`;
-                editor.appendChild(stdHeading);
-
-                cls.students.forEach((student, i) => {
-                    editor.appendChild(createPersonItem(student, {
-                        indexLabel: String(i + 1),
-                        isHighlight: false,
-                        showRank: false,
-                        showRole: false,
-                        onRemove: () => {
-                            cls.students.splice(i, 1);
-                            renderClassUI();
-                            scheduleRender();
-                        },
-                        onUpdate: scheduleRender
-                    }));
-                });
-            }
-
-            // ===========================
-            // EMBLEM & GENERAL BINDINGS
-            // ===========================
-            function bindEmblemControl(inputId, thumbId, rmId, stateKey, fallbackLabel) {
-                const input = document.getElementById(inputId);
-                const thumb = document.getElementById(thumbId);
-                const rmBtn = document.getElementById(rmId);
-
-                input.addEventListener("change", async () => {
-                    const file = input.files && input.files[0];
-                    if (!file) return;
-                    const img = await loadImageFromFile(file);
-                    if (img) {
-                        state[stateKey] = img;
-                        thumb.innerHTML = "";
-                        const preview = document.createElement("img");
-                        preview.src = img.src;
-                        thumb.appendChild(preview);
-                        rmBtn.style.display = "inline-block";
-                        scheduleRender();
-                    }
-                    input.value = "";
-                });
-
-                rmBtn.addEventListener("click", () => {
-                    state[stateKey] = null;
-                    thumb.textContent = fallbackLabel;
-                    rmBtn.style.display = "none";
-                    scheduleRender();
-                });
-            }
-
-            function initApp() {
-                canvas = document.getElementById("yearbookCanvas");
-                if (!canvas) return;
-                ctx = canvas.getContext("2d");
-
-                // Tab switching
-                document.querySelectorAll(".tab-btn").forEach((btn) => {
-                    btn.addEventListener("click", () => {
-                        const target = btn.dataset.tab;
-                        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
-                        document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
-                        btn.classList.add("active");
-                        const panel = document.getElementById(`panel-${target}`);
-                        if (panel) panel.classList.add("active");
-                    });
-                });
-
-                // Titles & Year
-                document.getElementById("input-title").addEventListener("input", (e) => {
-                    state.title = e.target.value;
-                    scheduleRender();
-                });
-                document.getElementById("input-subtitle").addEventListener("input", (e) => {
-                    state.subtitle = e.target.value;
-                    scheduleRender();
-                });
-                document.getElementById("input-year").addEventListener("input", (e) => {
-                    state.year = e.target.value;
-                    scheduleRender();
-                });
-
-                // Add teacher button
-                document.getElementById("btn-add-teacher").addEventListener("click", () => {
-                    state.row2.push({
-                        rank: "",
-                        name: `מורה / מדריך ${state.row2.length + 1}`,
-                        role: "מורה / מדריך",
-                        img: null
-                    });
-                    renderRow2List();
-                    scheduleRender();
-                });
-
-                // Background presets
-                document.querySelectorAll(".preset-btn").forEach((btn) => {
-                    btn.addEventListener("click", () => {
-                        document.querySelectorAll(".preset-btn").forEach((b) => b.classList.remove("active"));
-                        btn.classList.add("active");
-                        state.bgPreset = btn.dataset.preset;
-                        state.customBgImg = null;
-                        document.getElementById("btn-rm-bg").style.display = "none";
-                        scheduleRender();
-                    });
-                });
-
-                // Custom background image
-                const bgInput = document.getElementById("input-custom-bg");
-                const bgRmBtn = document.getElementById("btn-rm-bg");
-                bgInput.addEventListener("change", async () => {
-                    const file = bgInput.files && bgInput.files[0];
-                    if (!file) return;
-                    const img = await loadImageFromFile(file);
-                    if (img) {
-                        state.customBgImg = img;
-                        bgRmBtn.style.display = "inline-block";
-                        scheduleRender();
-                        showToast("תמונת הרקע הועלתה בהצלחה");
-                    }
-                    bgInput.value = "";
-                });
-                bgRmBtn.addEventListener("click", () => {
-                    state.customBgImg = null;
-                    bgRmBtn.style.display = "none";
-                    scheduleRender();
-                });
-
-                // 3 Clean Emblems
-                bindEmblemControl("input-logo-right", "thumb-logo-right", "btn-rm-logo-right", "logoRightImg", "בסיס");
-                bindEmblemControl("input-logo-left", "thumb-logo-left", "btn-rm-logo-left", "logoLeftImg", "ביסה״ת");
-                bindEmblemControl("input-logo-center", "thumb-logo-center", "btn-rm-logo-center", "logoCenterImg", "מכללה");
-
-                // Export 4K PNG
-                document.getElementById("btn-export").addEventListener("click", () => {
-                    renderCanvas();
-                    try {
-                        const dataUrl = canvas.toDataURL("image/png");
-                        const a = document.createElement("a");
-                        const safeYear = (state.year || "yearbook").replace(/[^\w\u0590-\u05FF]+/g, "_");
-                        a.download = `תמונת_מחזור_${safeYear}_4K.png`;
-                        a.href = dataUrl;
-                        document.body.appendChild(a);
-                        a.click();
-                        document.body.removeChild(a);
-                        showToast("הקובץ יורד כעת באיכות 4K PNG");
-                    } catch (err) {
-                        showToast("שגיאה בייצוא התמונה");
-                    }
-                });
-
-                // Initialize dynamic lists and draw immediately
-                renderRow1List();
-                renderRow2List();
-                renderClassUI();
-                renderCanvas();
-
-                // Re-render once web fonts finish loading for crisp 4K text
-                if (document.fonts && document.fonts.ready) {
-                    document.fonts.ready.then(() => {
-                        renderCanvas();
-                    });
-                }
-            }
-
-            if (document.readyState === "loading") {
-                document.addEventListener("DOMContentLoaded", initApp);
-            } else {
-                initApp();
-            }
-        })();
-    </script>
-</body>
-</html>
+                    container.appendChild(create
