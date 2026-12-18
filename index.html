@@ -1,0 +1,1932 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>מחולל תמונת מחזור - המכללה הטכנולוגית של חיל האוויר</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        /* Official clean military-style Hebrew font (Heebo) */
+
+        /* ===========================
+           BASE RESET & DESIGN TOKENS
+           =========================== */
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --navy-950: #061124;
+            --navy-900: #0b1f42;
+            --navy-800: #102e63;
+            --navy-700: #1a438a;
+            --sky-100: #e0f2fe;
+            --sky-50: #f0f9ff;
+            --gold-500: #c9a227;
+            --gold-400: #e2be47;
+            --slate-900: #0f172a;
+            --slate-700: #334155;
+            --slate-600: #475569;
+            --slate-400: #94a3b8;
+            --slate-300: #cbd5e1;
+            --slate-200: #e2e8f0;
+            --slate-100: #f1f5f9;
+            --slate-50: #f8fafc;
+            --danger: #dc2626;
+            --success: #0f766e;
+            --radius-sm: 6px;
+            --radius-md: 10px;
+            --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+            --shadow-lg: 0 12px 32px rgba(6, 17, 36, 0.35);
+            --font-family: "Heebo", "Segoe UI", "Arial", sans-serif;
+        }
+
+        html, body {
+            height: 100%;
+            font-family: var(--font-family);
+            background-color: var(--slate-100);
+            color: var(--slate-900);
+            overflow: hidden;
+            direction: rtl;
+        }
+
+        /* ===========================
+           SPLIT-SCREEN LAYOUT (RTL)
+           =========================== */
+        .app-shell {
+            display: flex;
+            flex-direction: row;
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+        }
+
+        /* RIGHT SIDE: Control Panel */
+        .sidebar {
+            width: 440px;
+            min-width: 340px;
+            max-width: 490px;
+            height: 100%;
+            background: #ffffff;
+            border-left: 1px solid var(--slate-200);
+            display: flex;
+            flex-direction: column;
+            box-shadow: -4px 0 24px rgba(15, 23, 42, 0.06);
+            z-index: 10;
+        }
+
+        .sidebar-header {
+            padding: 15px 18px;
+            background: linear-gradient(135deg, var(--navy-950), var(--navy-800));
+            color: #ffffff;
+            border-bottom: 3px solid var(--gold-500);
+            flex-shrink: 0;
+        }
+
+        .sidebar-header h1 {
+            font-size: 16px;
+            font-weight: 800;
+            letter-spacing: -0.01em;
+            margin-bottom: 2px;
+        }
+
+        .sidebar-header p {
+            font-size: 11px;
+            color: #cbd5e1;
+        }
+
+        /* Tabs */
+        .tabs-bar {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            background: var(--slate-100);
+            border-bottom: 1px solid var(--slate-200);
+            padding: 4px;
+            gap: 4px;
+            flex-shrink: 0;
+        }
+
+        .tab-btn {
+            appearance: none;
+            border: none;
+            background: transparent;
+            font-family: inherit;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--slate-600);
+            padding: 9px 3px;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: all 0.18s ease;
+            text-align: center;
+            line-height: 1.25;
+        }
+
+        .tab-btn:hover {
+            background: rgba(255, 255, 255, 0.75);
+            color: var(--navy-900);
+        }
+
+        .tab-btn.active {
+            background: #ffffff;
+            color: var(--navy-800);
+            box-shadow: var(--shadow-sm);
+        }
+
+        /* Scrollable Panel Body */
+        .sidebar-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 14px 16px 36px;
+        }
+
+        .sidebar-body::-webkit-scrollbar {
+            width: 7px;
+        }
+        .sidebar-body::-webkit-scrollbar-track {
+            background: var(--slate-50);
+        }
+        .sidebar-body::-webkit-scrollbar-thumb {
+            background: var(--slate-300);
+            border-radius: 99px;
+        }
+
+        .tab-panel {
+            display: none;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .tab-panel.active {
+            display: flex;
+        }
+
+        /* Cards & Banners */
+        .card {
+            background: var(--slate-50);
+            border: 1px solid var(--slate-200);
+            border-radius: var(--radius-md);
+            padding: 12px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .card-title {
+            font-size: 12.5px;
+            font-weight: 800;
+            color: var(--navy-800);
+            padding-bottom: 6px;
+            border-bottom: 1px solid var(--slate-200);
+        }
+
+        .info-banner {
+            background: var(--sky-50);
+            border: 1px solid #bae6fd;
+            color: var(--navy-900);
+            font-size: 11.5px;
+            line-height: 1.5;
+            padding: 10px 12px;
+            border-radius: var(--radius-md);
+        }
+
+        /* Form Inputs */
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .field label {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--slate-600);
+        }
+
+        input[type="text"],
+        select {
+            width: 100%;
+            font-family: inherit;
+            font-size: 12px;
+            color: var(--slate-900);
+            background: #ffffff;
+            border: 1px solid var(--slate-300);
+            border-radius: var(--radius-sm);
+            padding: 7px 9px;
+            outline: none;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        input[type="text"]:focus,
+        select:focus {
+            border-color: var(--navy-700);
+            box-shadow: 0 0 0 3px rgba(26, 67, 138, 0.14);
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            font-family: inherit;
+            font-size: 11.5px;
+            font-weight: 700;
+            padding: 7px 12px;
+            border-radius: var(--radius-sm);
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            white-space: nowrap;
+        }
+
+        .btn-primary {
+            background: var(--navy-800);
+            color: #ffffff;
+        }
+        .btn-primary:hover {
+            background: var(--navy-700);
+        }
+
+        .btn-secondary {
+            background: #ffffff;
+            color: var(--navy-800);
+            border-color: var(--slate-300);
+        }
+        .btn-secondary:hover {
+            background: var(--slate-100);
+        }
+
+        .btn-add {
+            background: var(--success);
+            color: #ffffff;
+            width: 100%;
+            padding: 9px 12px;
+            font-size: 12px;
+        }
+        .btn-add:hover {
+            filter: brightness(1.08);
+        }
+
+        .btn-danger-link {
+            background: transparent;
+            border: none;
+            color: var(--danger);
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            padding: 2px 4px;
+            font-family: inherit;
+        }
+        .btn-danger-link:hover {
+            text-decoration: underline;
+        }
+
+        .file-label {
+            cursor: pointer;
+        }
+        .hidden-file {
+            display: none;
+        }
+
+        .row-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        /* Preset Swatches */
+        .preset-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+
+        .preset-btn {
+            border: 2px solid var(--slate-200);
+            border-radius: var(--radius-sm);
+            padding: 4px;
+            background: #ffffff;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            align-items: center;
+            font-family: inherit;
+        }
+        .preset-btn.active {
+            border-color: var(--navy-800);
+            box-shadow: 0 0 0 2px rgba(16, 46, 99, 0.2);
+        }
+        .preset-swatch {
+            width: 100%;
+            height: 28px;
+            border-radius: 4px;
+        }
+        .preset-btn span {
+            font-size: 10.5px;
+            font-weight: 700;
+            color: var(--slate-700);
+        }
+
+        /* Emblem Uploader Row */
+        .emblem-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #ffffff;
+            border: 1px solid var(--slate-200);
+            border-radius: var(--radius-sm);
+            padding: 8px 10px;
+        }
+
+        .emblem-thumb {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: var(--slate-100);
+            border: 1px dashed var(--slate-300);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            flex-shrink: 0;
+            font-size: 9px;
+            font-weight: 700;
+            color: var(--slate-600);
+            text-align: center;
+            padding: 2px;
+        }
+
+        .emblem-thumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .emblem-meta {
+            flex: 1;
+            min-width: 0;
+        }
+        .emblem-meta p {
+            font-size: 11.5px;
+            font-weight: 700;
+            color: var(--slate-900);
+            margin-bottom: 5px;
+        }
+
+        /* Person Editor Item (Staff / Students) */
+        .person-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #ffffff;
+            border: 1px solid var(--slate-200);
+            border-radius: var(--radius-sm);
+            padding: 7px 8px;
+        }
+        .person-item.highlight {
+            border: 1.5px solid var(--gold-500);
+            background: #fffdf4;
+        }
+
+        .person-avatar {
+            width: 42px;
+            height: 52px;
+            border-radius: 5px;
+            background: var(--slate-200);
+            border: 1px solid var(--slate-300);
+            overflow: hidden;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            font-weight: 800;
+            color: var(--slate-600);
+            cursor: pointer;
+        }
+        .person-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .person-fields {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            min-width: 0;
+        }
+
+        .person-fields input[type="text"] {
+            padding: 4px 7px;
+            font-size: 11.5px;
+        }
+
+        .person-btns {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3px;
+            flex-shrink: 0;
+        }
+
+        /* Class Sub-tabs */
+        .class-tabs {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .class-pill {
+            width: 100%;
+            text-align: right;
+            padding: 8px 12px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--slate-300);
+            background: #ffffff;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--slate-700);
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .class-pill.active {
+            background: var(--navy-800);
+            color: #ffffff;
+            border-color: var(--navy-800);
+        }
+
+        .list-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .sub-heading {
+            font-size: 11.5px;
+            font-weight: 800;
+            color: var(--navy-800);
+            margin-top: 2px;
+            padding-right: 6px;
+            border-right: 3px solid var(--gold-500);
+        }
+
+        /* LEFT SIDE: Live Preview Area */
+        .preview-area {
+            flex: 1;
+            height: 100%;
+            background: radial-gradient(circle at center, #1e293b 0%, #0f172a 100%);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .preview-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 22px;
+            background: rgba(6, 17, 36, 0.78);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            color: #f8fafc;
+            flex-shrink: 0;
+            gap: 12px;
+        }
+
+        .preview-meta {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        .preview-meta strong {
+            font-size: 13px;
+            font-weight: 800;
+        }
+        .preview-meta span {
+            font-size: 11px;
+            color: #94a3b8;
+        }
+
+        .btn-export {
+            background: linear-gradient(135deg, #e2be47, #b58918);
+            color: #061124;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 900;
+            padding: 10px 20px;
+            border-radius: var(--radius-md);
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 4px 16px rgba(201, 162, 39, 0.35);
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+        .btn-export:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(201, 162, 39, 0.5);
+        }
+
+        .canvas-stage {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 18px;
+            overflow: hidden;
+        }
+
+        #yearbookCanvas {
+            max-width: 100%;
+            max-height: 100%;
+            width: auto;
+            height: auto;
+            aspect-ratio: 16 / 9;
+            background: #e0f2fe;
+            border-radius: 6px;
+            box-shadow: var(--shadow-lg);
+            display: block;
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            background: var(--navy-950);
+            color: #ffffff;
+            border: 1px solid var(--gold-500);
+            padding: 10px 16px;
+            border-radius: var(--radius-md);
+            font-size: 12.5px;
+            font-weight: 700;
+            box-shadow: var(--shadow-lg);
+            opacity: 0;
+            transform: translateY(12px);
+            pointer-events: none;
+            transition: all 0.25s ease;
+            z-index: 100;
+        }
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Responsive Mobile Stacking */
+        @media (max-width: 960px) {
+            html, body {
+                overflow: auto;
+            }
+            .app-shell {
+                flex-direction: column;
+                height: auto;
+                min-height: 100vh;
+            }
+            .sidebar {
+                width: 100%;
+                max-width: none;
+                min-width: 0;
+                height: auto;
+                border-left: none;
+                border-bottom: 2px solid var(--slate-200);
+            }
+            .preview-area {
+                min-height: 55vh;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-shell">
+        <!-- ===========================
+             RIGHT PANEL: CONTROLS (RTL)
+             =========================== -->
+        <aside class="sidebar">
+            <header class="sidebar-header">
+                <h1>מחולל תמונת מחזור 4K</h1>
+                <p>המכללה הטכנולוגית של חיל האוויר • בית הספר להנדסאי תעופה חיפה</p>
+            </header>
+
+            <nav class="tabs-bar" aria-label="לשוניות עריכה">
+                <button type="button" class="tab-btn active" data-tab="general">כללי ורקע</button>
+                <button type="button" class="tab-btn" data-tab="row1">שורה 1<br>פיקוד (14)</button>
+                <button type="button" class="tab-btn" data-tab="row2">שורה 2<br>מורים ומדריכים</button>
+                <button type="button" class="tab-btn" data-tab="classes">3 כיתות</button>
+            </nav>
+
+            <div class="sidebar-body">
+                <!-- TAB 1: GENERAL, YEAR, BACKGROUND & 3 EMBLEMS -->
+                <section id="panel-general" class="tab-panel active">
+                    <div class="card">
+                        <div class="card-title">כותרות ראשיות ושנת לימודים</div>
+                        <div class="field">
+                            <label for="input-title">כותרת ראשית</label>
+                            <input type="text" id="input-title" value="המכללה הטכנולוגית של חיל האוויר">
+                        </div>
+                        <div class="field">
+                            <label for="input-subtitle">תת-כותרת</label>
+                            <input type="text" id="input-subtitle" value="בית הספר להנדסאי תעופה חיפה">
+                        </div>
+                        <div class="field">
+                            <label for="input-year">שנת הלימודים</label>
+                            <input type="text" id="input-year" value="תשפ״ז" placeholder="לדוגמה: תשפ״ז">
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title">רקע התמונה</div>
+                        <div class="preset-grid" id="bg-presets">
+                            <button type="button" class="preset-btn" data-preset="iaf-sky">
+                                <div class="preset-swatch" style="background: linear-gradient(180deg, #c7e7fc 0%, #eef8ff 55%, #5ab3eb 100%);"></div>
+                                <span>תכלת חיל האוויר</span>
+                            </button>
+                            <button type="button" class="preset-btn" data-preset="deep-navy">
+                                <div class="preset-swatch" style="background: linear-gradient(180deg, #0b1f42 0%, #133264 55%, #061124 100%);"></div>
+                                <span>כחול עמוק</span>
+                            </button>
+                            <button type="button" class="preset-btn" data-preset="classic-light">
+                                <div class="preset-swatch" style="background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 55%, #cbd5e1 100%);"></div>
+                                <span>לבן-תכלת קלאסי</span>
+                            </button>
+                            <button type="button" class="preset-btn" data-preset="gold-tech">
+                                <div class="preset-swatch" style="background: linear-gradient(135deg, #0f1e36 0%, #24364a 55%, #3d3c34 100%); border: 1px solid #c9a227;"></div>
+                                <span>טכנולוגי זהב</span>
+                            </button>
+                            <button type="button" class="preset-btn active" data-preset="cyber-grid">
+                                <div class="preset-swatch" style="background: linear-gradient(135deg, #081529 0%, #162e4d 50%, #1d2838 100%); border: 1px solid #94a3b8;"></div>
+                                <span>לוח פיקוד כהה</span>
+                            </button>
+                        </div>
+                        <div class="row-actions" style="margin-top:4px;">
+                            <label class="btn btn-primary file-label">
+                                העלה רקע מותאם אישית
+                                <input type="file" id="input-custom-bg" accept="image/*" class="hidden-file">
+                            </label>
+                            <button type="button" id="btn-rm-bg" class="btn-danger-link" style="display:none;">הסר רקע</button>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title">שלושת הסמלים (נקיים — ללא מסגרת או טקסט מתחת)</div>
+
+                        <div class="emblem-row">
+                            <div class="emblem-thumb" id="thumb-logo-right">בסיס</div>
+                            <div class="emblem-meta">
+                                <p>1. סמל בסיס (פינה ימנית עליונה)</p>
+                                <div class="row-actions">
+                                    <label class="btn btn-primary file-label">
+                                        העלה סמל
+                                        <input type="file" id="input-logo-right" accept="image/*" class="hidden-file">
+                                    </label>
+                                    <button type="button" id="btn-rm-logo-right" class="btn-danger-link" style="display:none;">הסר</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="emblem-row">
+                            <div class="emblem-thumb" id="thumb-logo-left">ביסה״ת</div>
+                            <div class="emblem-meta">
+                                <p>2. סמל יחידה - ביסה״ת (פינה שמאלית עליונה)</p>
+                                <div class="row-actions">
+                                    <label class="btn btn-primary file-label">
+                                        העלה סמל
+                                        <input type="file" id="input-logo-left" accept="image/*" class="hidden-file">
+                                    </label>
+                                    <button type="button" id="btn-rm-logo-left" class="btn-danger-link" style="display:none;">הסר</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="emblem-row">
+                            <div class="emblem-thumb" id="thumb-logo-center">מכללה</div>
+                            <div class="emblem-meta">
+                                <p>3. סמל מכללה (במרכז שורה 2)</p>
+                                <div class="row-actions">
+                                    <label class="btn btn-primary file-label">
+                                        העלה סמל
+                                        <input type="file" id="input-logo-center" accept="image/*" class="hidden-file">
+                                    </label>
+                                    <button type="button" id="btn-rm-logo-center" class="btn-danger-link" style="display:none;">הסר</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB 2: ROW 1 (14 COMMAND SLOTS, DEAD-CENTER BASE COMMANDER) -->
+                <section id="panel-row1" class="tab-panel">
+                    <div class="info-banner">
+                        <strong>שורה 1 — פיקוד והנהלה (14 תפקידים):</strong> <strong>מפקד הבסיס</strong> ממוקם בדיוק במרכז התמונה (סימטרי לחלוטין), עם 7 תפקידים מימינו ו-6 משמאלו. לכל כרטיס 3 שדות נפרדים: <strong>דרגה</strong>, <strong>שם מלא</strong> ו<strong>תפקיד</strong>.
+                    </div>
+                    <div id="row1-list" class="list-stack"></div>
+                </section>
+
+                <!-- TAB 3: ROW 2 (DYNAMIC TEACHERS & INSTRUCTORS) -->
+                <section id="panel-row2" class="tab-panel">
+                    <div class="info-banner">
+                        <strong>שורה 2 — מורים ומדריכים:</strong> נפתחת עם 14 חלונות כברירת מחדל ומסתדרת אוטומטית בצורה סימטרית סביב <strong>סמל המכללה</strong> במרכז. ניתן להוסיף או להסיר מורים ומדריכים בחופשיות.
+                    </div>
+                    <button type="button" id="btn-add-teacher" class="btn btn-add">+ הוסף מורה/מדריך</button>
+                    <div id="row2-list" class="list-stack"></div>
+                </section>
+
+                <!-- TAB 4: 3 CLASSES / TRACKS -->
+                <section id="panel-classes" class="tab-panel">
+                    <div class="class-tabs" id="class-selector"></div>
+                    <div id="class-editor" class="list-stack"></div>
+                </section>
+            </div>
+        </aside>
+
+        <!-- ===========================
+             LEFT PANEL: LIVE 4K CANVAS
+             =========================== -->
+        <main class="preview-area">
+            <div class="preview-toolbar">
+                <div class="preview-meta">
+                    <strong>תצוגה מקדימה חיה (4K UHD • 3840×2160)</strong>
+                    <span>כל שינוי בשמות, בדרגות, בתמונות או בכמות האנשים מתעדכן מיד</span>
+                </div>
+                <button type="button" id="btn-export" class="btn-export">
+                    הורד תמונת מחזור (4K PNG)
+                </button>
+            </div>
+            <div class="canvas-stage">
+                <canvas id="yearbookCanvas" width="3840" height="2160"></canvas>
+            </div>
+        </main>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <script>
+        (function () {
+            "use strict";
+
+            // True 4K UHD 16:9 canvas dimensions
+            const CANVAS_W = 3840;
+            const CANVAS_H = 2160;
+
+            const BG_PRESETS = {
+                "iaf-sky": {
+                    top: "#c7e7fc",
+                    mid: "#eef8ff",
+                    bot: "#5ab3eb",
+                    titleFill: "#061838",
+                    titleStroke: "rgba(255, 255, 255, 0.92)",
+                    subtitleFill: "#0c2857",
+                    sheen: "rgba(255, 255, 255, 0.28)",
+                    isDark: false
+                },
+                "deep-navy": {
+                    top: "#0b1f42",
+                    mid: "#133264",
+                    bot: "#061124",
+                    titleFill: "#ffffff",
+                    titleStroke: "rgba(6, 17, 36, 0.72)",
+                    subtitleFill: "#e2e8f0",
+                    sheen: "rgba(255, 255, 255, 0.06)",
+                    isDark: true
+                },
+                "classic-light": {
+                    top: "#ffffff",
+                    mid: "#f1f5f9",
+                    bot: "#cbd5e1",
+                    titleFill: "#0b1f42",
+                    titleStroke: "rgba(255, 255, 255, 0.9)",
+                    subtitleFill: "#1e3a8a",
+                    sheen: "rgba(14, 165, 233, 0.08)",
+                    isDark: false
+                },
+                "gold-tech": {
+                    top: "#0e1c33",
+                    mid: "#1d3147",
+                    bot: "#2b2f36",
+                    titleFill: "#f8fafc",
+                    titleStroke: "rgba(15, 23, 42, 0.85)",
+                    subtitleFill: "#fde68a",
+                    sheen: "rgba(226, 190, 71, 0.09)",
+                    hasGoldFrame: true,
+                    hasCircuits: true,
+                    isDark: true
+                },
+                "cyber-grid": {
+                    top: "#071224",
+                    mid: "#122640",
+                    bot: "#0b1726",
+                    titleFill: "#ffffff",
+                    titleStroke: "rgba(6, 17, 36, 0.85)",
+                    subtitleFill: "#bae6fd",
+                    sheen: "rgba(56, 189, 248, 0.08)",
+                    hasGoldFrame: true,
+                    hasGrid: true,
+                    isDark: true
+                }
+            };
+            // 14 leadership roles for Row 1 (right to left; index 7 = Base Commander dead-center)
+            const DEFAULT_ROW1_ROLES = [
+                "רכזת בגרויות וכ\"א",
+                "מ\"ע תפעול הדרכה",
+                "ק. תכנון",
+                "רס\"ר בית הספר",
+                "מפקד השכבה ור\"צ חשמל",
+                "מד\"ר",
+                "מנהל המכללה",
+                "מפקד הבסיס",
+                "מפקד בית הספר",
+                "ר\"צ אלקטרוניקה",
+                "ר\"צ מכונות",
+                "רכז אלקטרוניקה",
+                "רכז חשמל",
+                "רכז מכונות"
+            ];
+
+            // Application State
+            const state = {
+                title: "המכללה הטכנולוגית של חיל האוויר",
+                subtitle: "בית הספר להנדסאי תעופה חיפה",
+                year: "תשפ״ז",
+                bgPreset: "cyber-grid",
+                customBgImg: null,
+                logoRightImg: null,   // Base emblem (top right)
+                logoLeftImg: null,    // Unit / ביסה״ת emblem (top left)
+                logoCenterImg: null,  // College emblem (center of row 2)
+                activeClassIdx: 0,
+
+                row1: DEFAULT_ROW1_ROLES.map((role, i) => ({
+                    rank: i === 7 ? "אל״ם" : "",
+                    name: i === 7 ? "שם מפקד/ת" : `שם מלא ${i + 1}`,
+                    role: role,
+                    img: null
+                })),
+
+                // Dynamic Row 2 array (starts with 14 default slots, auto-balanced symmetrically around center emblem)
+                row2: Array.from({ length: 14 }, (_, i) => ({
+                    rank: "",
+                    name: `מורה / מדריך ${i + 1}`,
+                    role: "מורה / מדריך",
+                    img: null
+                })),
+
+                // RTL display order: 0 = Right, 1 = Center, 2 = Left
+                classes: [
+                    {
+                        name: "יד'1 - מכונות תעופה",
+                        commander: { rank: "רס״ל", name: "שם מפקד/ת", role: "מפקד/ת קורס", img: null },
+                        students: Array.from({ length: 20 }, (_, i) => ({ name: `תלמיד/ה ${i + 1}`, img: null }))
+                    },
+                    {
+                        name: "יד'2 - חשמל ובקרה",
+                        commander: { rank: "רס״ל", name: "שם מפקד/ת", role: "מפקד/ת קורס", img: null },
+                        students: Array.from({ length: 19 }, (_, i) => ({ name: `תלמיד/ה ${i + 1}`, img: null }))
+                    },
+                    {
+                        name: "יד'3 - אלקטרוניקה ומחשבים",
+                        commander: { rank: "רס״ל", name: "שם מפקד/ת", role: "מפקד/ת קורס", img: null },
+                        students: Array.from({ length: 24 }, (_, i) => ({ name: `תלמיד/ה ${i + 1}`, img: null }))
+                    }
+                ]
+            };
+
+            let canvas, ctx;
+            let renderQueued = false;
+
+            function scheduleRender() {
+                if (renderQueued) return;
+                renderQueued = true;
+                requestAnimationFrame(() => {
+                    renderQueued = false;
+                    renderCanvas();
+                });
+            }
+
+            function showToast(msg) {
+                const el = document.getElementById("toast");
+                if (!el) return;
+                el.textContent = msg;
+                el.classList.add("show");
+                clearTimeout(showToast._timer);
+                showToast._timer = setTimeout(() => el.classList.remove("show"), 2600);
+            }
+
+            function loadImageFromFile(file) {
+                return new Promise((resolve) => {
+                    if (!file || !file.type || !file.type.startsWith("image/")) {
+                        resolve(null);
+                        return;
+                    }
+                    const reader = new FileReader();
+                    reader.onload = () => {
+                        const img = new Image();
+                        img.onload = () => resolve(img);
+                        img.onerror = () => resolve(null);
+                        img.src = reader.result;
+                    };
+                    reader.onerror = () => resolve(null);
+                    reader.readAsDataURL(file);
+                });
+            }
+
+            // ===========================
+            // CANVAS DRAWING PRIMITIVES
+            // ===========================
+            function drawRoundedRect(x, y, w, h, r) {
+                const radius = Math.min(r, w / 2, h / 2);
+                ctx.beginPath();
+                ctx.moveTo(x + radius, y);
+                ctx.arcTo(x + w, y, x + w, y + h, radius);
+                ctx.arcTo(x + w, y + h, x, y + h, radius);
+                ctx.arcTo(x, y + h, x, y, radius);
+                ctx.arcTo(x, y, x + w, y, radius);
+                ctx.closePath();
+            }
+
+            function drawEmblemClean(cx, cy, maxSize, img, placeholderText, isDarkBg) {
+                ctx.save();
+                if (img && img.width > 0 && img.height > 0) {
+                    // Clean emblem only: NO box, NO label underneath
+                    ctx.shadowColor = "rgba(0, 12, 36, 0.30)";
+                    ctx.shadowBlur = 18;
+                    ctx.shadowOffsetY = 6;
+                    const ratio = img.width / img.height;
+                    let dw = maxSize;
+                    let dh = maxSize;
+                    if (ratio > 1) {
+                        dh = maxSize / ratio;
+                    } else {
+                        dw = maxSize * ratio;
+                    }
+                    ctx.drawImage(img, cx - dw / 2, cy - dh / 2, dw, dh);
+                } else {
+                    const r = maxSize * 0.44;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+                    ctx.fillStyle = isDarkBg ? "rgba(255, 255, 255, 0.08)" : "rgba(11, 31, 66, 0.08)";
+                    ctx.fill();
+                    ctx.setLineDash([10, 8]);
+                    ctx.lineWidth = 3;
+                    ctx.strokeStyle = isDarkBg ? "rgba(226, 232, 240, 0.45)" : "rgba(11, 31, 66, 0.35)";
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+
+                    ctx.fillStyle = isDarkBg ? "rgba(241, 245, 249, 0.85)" : "rgba(11, 31, 66, 0.72)";
+                    ctx.font = `700 ${Math.round(r * 0.23)}px "Heebo", "Segoe UI", Arial, sans-serif`;
+                    ctx.textAlign = "center";
+                    ctx.textBaseline = "middle";
+                    ctx.direction = "rtl";
+                    ctx.fillText(placeholderText, cx, cy);
+                }
+                ctx.restore();
+            }
+
+            function drawPortrait(cx, cy, w, h, person, opts) {
+                const isHighlight = Boolean(opts.isHighlight);
+                const showRank = Boolean(opts.showRank);
+                const showRole = Boolean(opts.showRole);
+                const inlineRankName = Boolean(opts.inlineRankName);
+                const nameFontSize = opts.nameFontSize || 16;
+                const roleFontSize = opts.roleFontSize || 13;
+                const rankFontSize = opts.rankFontSize || Math.max(12, nameFontSize - 3);
+                const minPillW = opts.minPillW || 134;
+                const x = cx - w / 2;
+                const y = cy - h / 2;
+                const pad = isHighlight ? 7 : 5;
+                const radius = isHighlight ? 14 : 10;
+
+                ctx.save();
+
+                // Soft shadow around frame
+                ctx.shadowColor = isHighlight ? "rgba(11, 31, 66, 0.42)" : "rgba(6, 17, 36, 0.25)";
+                ctx.shadowBlur = isHighlight ? 22 : 12;
+                ctx.shadowOffsetY = isHighlight ? 8 : 5;
+
+                // Outer frame
+                ctx.fillStyle = isHighlight ? "#fffdf5" : "#ffffff";
+                drawRoundedRect(x - pad, y - pad, w + pad * 2, h + pad * 2, radius);
+                ctx.fill();
+
+                ctx.shadowColor = "transparent";
+                ctx.strokeStyle = isHighlight ? "#c9a227" : "#94a3b8";
+                ctx.lineWidth = isHighlight ? 4 : 2;
+                ctx.stroke();
+
+                // Clipped image / silhouette placeholder
+                ctx.save();
+                drawRoundedRect(x, y, w, h, Math.max(4, radius - 4));
+                ctx.clip();
+
+                if (person && person.img && person.img.width > 0 && person.img.height > 0) {
+                    const img = person.img;
+                    const imgRatio = img.width / img.height;
+                    const boxRatio = w / h;
+                    let dw, dh, dx, dy;
+                    if (imgRatio > boxRatio) {
+                        dh = h;
+                        dw = h * imgRatio;
+                        dx = cx - dw / 2;
+                        dy = y;
+                    } else {
+                        dw = w;
+                        dh = w / imgRatio;
+                        dx = x;
+                        dy = y - (dh - h) * 0.2;
+                    }
+                    ctx.drawImage(img, dx, dy, dw, dh);
+                } else {
+                    const bgGrad = ctx.createLinearGradient(cx, y, cx, y + h);
+                    bgGrad.addColorStop(0, "#e2e8f0");
+                    bgGrad.addColorStop(1, "#cbd5e1");
+                    ctx.fillStyle = bgGrad;
+                    ctx.fillRect(x, y, w, h);
+
+                    // Crisp avatar silhouette
+                    ctx.fillStyle = "#64748b";
+                    ctx.beginPath();
+                    ctx.arc(cx, y + h * 0.36, w * 0.21, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.beginPath();
+                    ctx.ellipse(cx, y + h * 0.96, w * 0.41, h * 0.34, 0, Math.PI, 0);
+                    ctx.fill();
+                }
+                ctx.restore();
+
+                // Subtle inner border
+                ctx.strokeStyle = "rgba(11, 31, 66, 0.14)";
+                ctx.lineWidth = 1.5;
+                drawRoundedRect(x, y, w, h, Math.max(4, radius - 4));
+                ctx.stroke();
+
+                // Dark translucent nameplate pill
+                const rankText = (showRank && person && person.rank) ? person.rank.trim() : "";
+                const nameText = (person && person.name) ? person.name.trim() : "";
+                const roleText = (showRole && person && person.role) ? person.role.trim() : "";
+                const hasRank = rankText.length > 0;
+                const hasRole = roleText.length > 0;
+
+                const combinedRankName = (inlineRankName && hasRank) ? `${rankText} ${nameText}`.trim() : nameText;
+
+                let pillW = Math.max(w + 26, minPillW);
+                if (inlineRankName) {
+                    ctx.save();
+                    ctx.font = `800 ${nameFontSize}px "Heebo", "Segoe UI", Arial, sans-serif`;
+                    const textW = ctx.measureText(combinedRankName).width;
+                    ctx.font = `600 ${roleFontSize}px "Heebo", "Segoe UI", Arial, sans-serif`;
+                    const roleW = hasRole ? ctx.measureText(roleText).width : 0;
+                    ctx.restore();
+                    pillW = Math.max(pillW, Math.max(textW, roleW) + 34);
+                }
+
+                let pillH = nameFontSize + 14;
+                if (inlineRankName) {
+                    pillH = hasRole ? (nameFontSize + roleFontSize + 20) : (nameFontSize + 14);
+                } else if (hasRank && hasRole) {
+                    pillH = rankFontSize + nameFontSize + roleFontSize + 24;
+                } else if (hasRole) {
+                    pillH = nameFontSize + roleFontSize + 18;
+                } else if (hasRank) {
+                    pillH = rankFontSize + nameFontSize + 18;
+                }
+                const pillX = cx - pillW / 2;
+                const pillY = y + h + pad + 7;
+
+                ctx.shadowColor = "rgba(6, 17, 36, 0.22)";
+                ctx.shadowBlur = 8;
+                ctx.shadowOffsetY = 3;
+                ctx.fillStyle = isHighlight ? "rgba(11, 31, 66, 0.95)" : "rgba(15, 23, 42, 0.86)";
+                drawRoundedRect(pillX, pillY, pillW, pillH, 8);
+                ctx.fill();
+
+                ctx.shadowColor = "transparent";
+                ctx.strokeStyle = isHighlight ? "rgba(226, 190, 71, 0.95)" : "rgba(226, 232, 240, 0.4)";
+                ctx.lineWidth = isHighlight ? 2 : 1.25;
+                ctx.stroke();
+
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                ctx.direction = "rtl";
+
+                if (inlineRankName) {
+                    if (hasRole) {
+                        ctx.fillStyle = "#ffffff";
+                        ctx.font = `800 ${nameFontSize}px "Heebo", "Segoe UI", Arial, sans-serif`;
+                        ctx.fillText(combinedRankName, cx, pillY + pillH * 0.34, pillW - 14);
+
+                        ctx.fillStyle = isHighlight ? "#fef08a" : "#bae6fd";
+                        ctx.font = `600 ${roleFontSize}px "Heebo", "Segoe UI", Arial, sans-serif`;
+                        ctx.fillText(roleText, cx, pillY + pillH * 0.72, pillW - 14);
+                    } else {
+                        ctx.fillStyle = "#ffffff";
+                        ctx.font = `800 ${nameFontSize}px "Heebo", "Segoe UI", Arial, sans-serif`;
+                        ctx.fillText(combinedRankName, cx, pillY + pillH / 2 + 1, pillW - 14);
+                    }
+                } else if (hasRank && hasRole) {
+                    ctx.fillStyle = isHighlight ? "#fde68a" : "#e2e8f0";
+                    ctx.font = `700 ${rankFontSize}px "Heebo", "Segoe UI", Arial, sans-serif`;
+                    ctx.fillText(rankText, cx, pillY + pillH * 0.21, pillW - 10);
+
+                    ctx.fillStyle = "#ffffff";
+                    ctx.font = `800 ${nameFontSize}px "Heebo", "Segoe UI", Arial, sans-serif`;
+                    ctx.fillText(nameText, cx, pillY + pillH * 0.50, pillW - 10);
+
+                    ctx.fillStyle = isHighlight ? "#fef08a" : "#bae6fd";
+                    ctx.font = `600 ${roleFontSize}px "Heebo", "Segoe UI", Arial, sans-serif`;
+                    ctx.fillText(roleText, cx, pillY + pillH * 0.80, pillW - 10);
+                } else if (hasRole) {
+                    ctx.fillStyle = "#ffffff";
+                    ctx.font = `800 ${nameFontSize}px "Heebo", "Segoe UI", Arial, sans-serif`;
+                    ctx.fillText(nameText, cx, pillY + pillH * 0.34, pillW - 10);
+
+                    ctx.fillStyle = isHighlight ? "#fde68a" : "#bae6fd";
+                    ctx.font = `600 ${roleFontSize}px "Heebo", "Segoe UI", Arial, sans-serif`;
+                    ctx.fillText(roleText, cx, pillY + pillH * 0.72, pillW - 10);
+                } else if (hasRank) {
+                    ctx.fillStyle = isHighlight ? "#fde68a" : "#e2e8f0";
+                    ctx.font = `700 ${rankFontSize}px "Heebo", "Segoe UI", Arial, sans-serif`;
+                    ctx.fillText(rankText, cx, pillY + pillH * 0.34, pillW - 10);
+
+                    ctx.fillStyle = "#ffffff";
+                    ctx.font = `800 ${nameFontSize}px "Heebo", "Segoe UI", Arial, sans-serif`;
+                    ctx.fillText(nameText, cx, pillY + pillH * 0.70, pillW - 10);
+                } else {
+                    ctx.fillStyle = "#ffffff";
+                    ctx.font = `700 ${nameFontSize}px "Heebo", "Segoe UI", Arial, sans-serif`;
+                    ctx.fillText(nameText, cx, pillY + pillH / 2 + 1, pillW - 10);
+                }
+
+                ctx.restore();
+            }
+
+            function drawClassBanner(cx, cy, w, h, text) {
+                ctx.save();
+                ctx.shadowColor = "rgba(6, 17, 36, 0.34)";
+                ctx.shadowBlur = 16;
+                ctx.shadowOffsetY = 6;
+
+                const grad = ctx.createLinearGradient(cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2);
+                grad.addColorStop(0, "#081733");
+                grad.addColorStop(0.5, "#143875");
+                grad.addColorStop(1, "#081733");
+                ctx.fillStyle = grad;
+                drawRoundedRect(cx - w / 2, cy - h / 2, w, h, 14);
+                ctx.fill();
+
+                ctx.shadowColor = "transparent";
+                const borderGrad = ctx.createLinearGradient(cx - w / 2, cy, cx + w / 2, cy);
+                borderGrad.addColorStop(0, "rgba(201, 162, 39, 0.45)");
+                borderGrad.addColorStop(0.5, "rgba(241, 245, 249, 0.95)");
+                borderGrad.addColorStop(1, "rgba(201, 162, 39, 0.45)");
+                ctx.strokeStyle = borderGrad;
+                ctx.lineWidth = 2.5;
+                ctx.stroke();
+
+                // Gold bottom accent bar
+                ctx.fillStyle = "rgba(226, 190, 71, 0.85)";
+                drawRoundedRect(cx - w * 0.28, cy + h / 2 - 5, w * 0.56, 3.5, 2);
+                ctx.fill();
+
+                ctx.fillStyle = "#ffffff";
+                ctx.font = `800 ${Math.round(h * 0.42)}px "Heebo", "Segoe UI", Arial, sans-serif`;
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                ctx.direction = "rtl";
+                ctx.fillText(text, cx, cy + 1, w - 34);
+
+                ctx.restore();
+            }
+
+            // ===========================
+            // MAIN 4K CANVAS RENDERER
+            // ===========================
+            function renderCanvas() {
+                if (!ctx) return;
+                const preset = BG_PRESETS[state.bgPreset] || BG_PRESETS["iaf-sky"];
+
+                ctx.clearRect(0, 0, CANVAS_W, CANVAS_H);
+
+                // 1. Background
+                if (state.customBgImg && state.customBgImg.width > 0) {
+                    const img = state.customBgImg;
+                    const imgRatio = img.width / img.height;
+                    const canvasRatio = CANVAS_W / CANVAS_H;
+                    let dw, dh, dx, dy;
+                    if (imgRatio > canvasRatio) {
+                        dh = CANVAS_H;
+                        dw = CANVAS_H * imgRatio;
+                        dx = (CANVAS_W - dw) / 2;
+                        dy = 0;
+                    } else {
+                        dw = CANVAS_W;
+                        dh = CANVAS_W / imgRatio;
+                        dx = 0;
+                        dy = (CANVAS_H - dh) / 2;
+                    }
+                    ctx.drawImage(img, dx, dy, dw, dh);
+                } else {
+                    const bgGrad = ctx.createLinearGradient(0, 0, 0, CANVAS_H);
+                    bgGrad.addColorStop(0, preset.top);
+                    bgGrad.addColorStop(0.55, preset.mid);
+                    bgGrad.addColorStop(1, preset.bot);
+                    ctx.fillStyle = bgGrad;
+                    ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+
+                    // Subtle aviation diagonal sheen
+                    ctx.save();
+                    ctx.fillStyle = preset.sheen;
+                    ctx.beginPath();
+                    ctx.moveTo(0, CANVAS_H * 0.68);
+                    ctx.quadraticCurveTo(CANVAS_W * 0.36, CANVAS_H * 0.24, CANVAS_W, CANVAS_H * 0.45);
+                    ctx.lineTo(CANVAS_W, CANVAS_H * 0.56);
+                    ctx.quadraticCurveTo(CANVAS_W * 0.36, CANVAS_H * 0.34, 0, CANVAS_H * 0.78);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.restore();
+
+                    // Optional tech/circuit lines & subtle gold border frame
+                    if (preset.hasCircuits || preset.hasGrid) {
+                        ctx.save();
+                        ctx.strokeStyle = preset.hasCircuits ? "rgba(226, 190, 71, 0.10)" : "rgba(148, 163, 184, 0.09)";
+                        ctx.lineWidth = 2;
+                        for (let gx = 160; gx < CANVAS_W; gx += 220) {
+                            ctx.beginPath();
+                            ctx.moveTo(gx, 0);
+                            ctx.lineTo(gx, CANVAS_H);
+                            ctx.stroke();
+                        }
+                        for (let gy = 140; gy < CANVAS_H; gy += 220) {
+                            ctx.beginPath();
+                            ctx.moveTo(0, gy);
+                            ctx.lineTo(CANVAS_W, gy);
+                            ctx.stroke();
+                        }
+                        ctx.restore();
+                    }
+                    if (preset.hasGoldFrame) {
+                        ctx.save();
+                        ctx.strokeStyle = "rgba(201, 162, 39, 0.58)";
+                        ctx.lineWidth = 4;
+                        drawRoundedRect(38, 38, CANVAS_W - 76, CANVAS_H - 76, 28);
+                        ctx.stroke();
+                        ctx.strokeStyle = "rgba(226, 190, 71, 0.28)";
+                        ctx.lineWidth = 2;
+                        drawRoundedRect(54, 54, CANVAS_W - 108, CANVAS_H - 108, 22);
+                        ctx.stroke();
+                        ctx.restore();
+                    }
+                }
+
+                // 2. Top Header & 2 Clean Corner Emblems
+                const headerCenterY = 170;
+                drawEmblemClean(CANVAS_W - 265, headerCenterY, 240, state.logoRightImg, "סמל בסיס", preset.isDark);
+                drawEmblemClean(265, headerCenterY, 240, state.logoLeftImg, "סמל ביסה״ת", preset.isDark);
+
+                ctx.save();
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                ctx.direction = "rtl";
+
+                // Main Title
+                ctx.font = '900 100px "Heebo", "Segoe UI", Arial, sans-serif';
+                ctx.lineWidth = 10;
+                ctx.strokeStyle = preset.titleStroke;
+                ctx.strokeText(state.title, CANVAS_W / 2, 112);
+                ctx.fillStyle = preset.titleFill;
+                ctx.shadowColor = "rgba(0, 0, 0, 0.18)";
+                ctx.shadowBlur = 12;
+                ctx.shadowOffsetY = 4;
+                ctx.fillText(state.title, CANVAS_W / 2, 112);
+
+                // Subtitle
+                ctx.font = '800 66px "Heebo", "Segoe UI", Arial, sans-serif';
+                ctx.lineWidth = 7;
+                ctx.strokeStyle = preset.titleStroke;
+                ctx.strokeText(state.subtitle, CANVAS_W / 2, 206);
+                ctx.fillStyle = preset.subtitleFill;
+                ctx.fillText(state.subtitle, CANVAS_W / 2, 206);
+
+                // Academic Year Pill Badge
+                if (state.year && state.year.trim()) {
+                    const yrW = 260;
+                    const yrH = 54;
+                    const yrY = 278;
+                    ctx.shadowColor = "rgba(6, 17, 36, 0.28)";
+                    ctx.shadowBlur = 10;
+                    ctx.shadowOffsetY = 3;
+                    ctx.fillStyle = "#0b1f42";
+                    drawRoundedRect(CANVAS_W / 2 - yrW / 2, yrY - yrH / 2, yrW, yrH, 27);
+                    ctx.fill();
+                    ctx.shadowColor = "transparent";
+                    ctx.strokeStyle = "#e2be47";
+                    ctx.lineWidth = 2.5;
+                    ctx.stroke();
+
+                    ctx.fillStyle = "#ffffff";
+                    ctx.font = '800 32px "Heebo", "Segoe UI", Arial, sans-serif';
+                    ctx.fillText(state.year.trim(), CANVAS_W / 2, yrY + 2);
+                }
+                ctx.restore();
+
+                // 3. Row 1: 14 Command Slots — Base Commander (index 7) anchored DEAD-CENTER at CANVAS_W / 2
+                //    Right side has 7 items (indices 6 down to 0); Left side has 6 items (indices 8 to 13)
+                const centerIdx = 7;
+                const r1Gap = 228;
+                const r1Y = 472;
+
+                state.row1.forEach((person, i) => {
+                    const isCenter = i === centerIdx;
+                    const cx = CANVAS_W / 2 + (centerIdx - i) * r1Gap;
+                    const w = isCenter ? 182 : 148;
+                    const h = isCenter ? 222 : 182;
+                    const cy = isCenter ? r1Y - 18 : r1Y;
+                    drawPortrait(cx, cy, w, h, person, {
+                        isHighlight: isCenter,
+                        showRank: true,
+                        showRole: true,
+                        rankFontSize: isCenter ? 18 : 14,
+                        nameFontSize: isCenter ? 21 : 16,
+                        roleFontSize: isCenter ? 16 : 13
+                    });
+                });
+
+                // 4. Row 2: Dynamic Teachers & Instructors balanced symmetrically around clean center College Emblem
+                const r2Y = 824;
+                const halfRight = Math.ceil(state.row2.length / 2);
+                const rightTeachers = state.row2.slice(0, halfRight);
+                const leftTeachers = state.row2.slice(halfRight);
+
+                drawEmblemClean(CANVAS_W / 2, r2Y, 265, state.logoCenterImg, "סמל מכללה", preset.isDark);
+
+                const maxSide = Math.max(rightTeachers.length, leftTeachers.length, 1);
+                const sideSpace = CANVAS_W / 2 - 220;
+                const r2Gap = Math.min(200, sideSpace / Math.max(maxSide, 1));
+                const r2W = Math.min(144, Math.max(92, r2Gap * 0.72));
+                const r2H = r2W * 1.22;
+                const r2InnerOffset = 270;
+
+                rightTeachers.forEach((person, i) => {
+                    drawPortrait(CANVAS_W / 2 + r2InnerOffset + i * r2Gap, r2Y, r2W, r2H, person, {
+                        isHighlight: false,
+                        showRank: false,
+                        showRole: true,
+                        nameFontSize: maxSide > 8 ? 13 : 16,
+                        roleFontSize: maxSide > 8 ? 11 : 13
+                    });
+                });
+
+                leftTeachers.forEach((person, i) => {
+                    drawPortrait(CANVAS_W / 2 - r2InnerOffset - i * r2Gap, r2Y, r2W, r2H, person, {
+                        isHighlight: false,
+                        showRank: false,
+                        showRole: true,
+                        nameFontSize: maxSide > 8 ? 13 : 16,
+                        roleFontSize: maxSide > 8 ? 11 : 13
+                    });
+                });
+
+                // 5. Three Classes Section (RTL: 0=Right, 1=Center, 2=Left)
+                const colWidth = 1140;
+                const colGap = 110;
+                const totalW = colWidth * 3 + colGap * 2;
+                const startLeftX = (CANVAS_W - totalW) / 2;
+
+                state.classes.forEach((cls, idx) => {
+                    const colLeftX = startLeftX + (2 - idx) * (colWidth + colGap);
+                    const colCenterX = colLeftX + colWidth / 2;
+
+                    // Semi-transparent glassmorphic container card around each class
+                    const cardX = colLeftX - 18;
+                    const cardY = 1280;
+                    const cardW = colWidth + 36;
+                    const cardH = CANVAS_H - cardY - 46;
+                    ctx.save();
+                    ctx.fillStyle = preset.isDark ? "rgba(15, 29, 52, 0.62)" : "rgba(11, 31, 66, 0.14)";
+                    drawRoundedRect(cardX, cardY, cardW, cardH, 26);
+                    ctx.fill();
+                    ctx.strokeStyle = preset.hasGoldFrame ? "rgba(226, 190, 71, 0.48)" : (preset.isDark ? "rgba(226, 232, 240, 0.35)" : "rgba(11, 31, 66, 0.28)");
+                    ctx.lineWidth = 2.5;
+                    ctx.stroke();
+                    ctx.restore();
+
+                    // Commander portrait centered well above banner so inline nameplate never clips behind banner
+                    const cmdX = colCenterX;
+                    const cmdY = 1090;
+                    drawPortrait(cmdX, cmdY, 124, 152, cls.commander, {
+                        isHighlight: true,
+                        showRank: true,
+                        showRole: true,
+                        inlineRankName: true,
+                        minPillW: 240,
+                        nameFontSize: 18,
+                        roleFontSize: 14
+                    });
+
+                    // Navy/Silver gradient track banner perched cleanly on top edge of class card
+                    drawClassBanner(colCenterX, 1280, 760, 74, cls.name);
+
+                    // Dynamic Student Grid
+                    const count = cls.students.length;
+                    if (count === 0) return;
+
+                    const gridTopY = 1358;
+                    const gridAvailW = colWidth - 20;
+                    const gridAvailH = CANVAS_H - gridTopY - 40;
+
+                    const cols = count <= 20 ? 5 : (count <= 24 ? 6 : 7);
+                    const rows = Math.ceil(count / cols);
+                    const cellW = gridAvailW / cols;
+                    const cellH = gridAvailH / rows;
+                    const photoW = Math.min(cellW * 0.72, cellH * 0.56, 122);
+                    const photoH = photoW * 1.22;
+
+                    for (let i = 0; i < count; i++) {
+                        const r = Math.floor(i / cols);
+                        const c = i % cols;
+                        const itemsInRow = (r === rows - 1) ? (count - r * cols) : cols;
+                        const rowW = itemsInRow * cellW;
+                        const rowRightEdge = colCenterX + rowW / 2;
+
+                        const cx = rowRightEdge - c * cellW - cellW / 2;
+                        const cy = gridTopY + r * cellH + photoH / 2 + 8;
+
+                        const student = cls.students[i];
+                        drawPortrait(cx, cy, photoW, photoH, { name: student.name, role: "", img: student.img }, {
+                            isHighlight: false,
+                            showRank: false,
+                            showRole: false,
+                            nameFontSize: cols >= 7 ? 14 : 16
+                        });
+                    }
+                });
+            }
+
+            // ===========================
+            // UI BUILDERS
+            // ===========================
+            function createPersonItem(person, options) {
+                const { indexLabel, isHighlight, showRank, showRole, onRemove, onUpdate } = options;
+
+                const row = document.createElement("div");
+                row.className = "person-item" + (isHighlight ? " highlight" : "");
+
+                const fileInput = document.createElement("input");
+                fileInput.type = "file";
+                fileInput.accept = "image/*";
+                fileInput.className = "hidden-file";
+
+                const avatar = document.createElement("div");
+                avatar.className = "person-avatar";
+                avatar.title = "לחץ להעלאת תמונה";
+                const syncAvatar = () => {
+                    avatar.innerHTML = "";
+                    if (person.img) {
+                        const im = document.createElement("img");
+                        im.src = person.img.src;
+                        im.alt = person.name || "";
+                        avatar.appendChild(im);
+                    } else {
+                        avatar.textContent = indexLabel;
+                    }
+                };
+                syncAvatar();
+                avatar.addEventListener("click", () => fileInput.click());
+
+                const fields = document.createElement("div");
+                fields.className = "person-fields";
+
+                if (showRank) {
+                    const rankInput = document.createElement("input");
+                    rankInput.type = "text";
+                    rankInput.placeholder = "דרגה (לדוגמה: אל״ם / רס״ן)";
+                    rankInput.value = person.rank || "";
+                    rankInput.addEventListener("input", () => {
+                        person.rank = rankInput.value;
+                        onUpdate();
+                    });
+                    fields.appendChild(rankInput);
+                }
+
+                const nameInput = document.createElement("input");
+                nameInput.type = "text";
+                nameInput.placeholder = "שם מלא";
+                nameInput.value = person.name || "";
+                nameInput.addEventListener("input", () => {
+                    person.name = nameInput.value;
+                    onUpdate();
+                });
+                fields.appendChild(nameInput);
+
+                if (showRole) {
+                    const roleInput = document.createElement("input");
+                    roleInput.type = "text";
+                    roleInput.placeholder = "תפקיד";
+                    roleInput.value = person.role || "";
+                    roleInput.addEventListener("input", () => {
+                        person.role = roleInput.value;
+                        onUpdate();
+                    });
+                    fields.appendChild(roleInput);
+                }
+
+                const btns = document.createElement("div");
+                btns.className = "person-btns";
+
+                const uploadBtn = document.createElement("button");
+                uploadBtn.type = "button";
+                uploadBtn.className = "btn btn-secondary";
+                uploadBtn.style.padding = "4px 8px";
+                uploadBtn.style.fontSize = "10.5px";
+                uploadBtn.textContent = "העלה";
+                uploadBtn.addEventListener("click", () => fileInput.click());
+
+                const clearBtn = document.createElement("button");
+                clearBtn.type = "button";
+                clearBtn.className = "btn-danger-link";
+                clearBtn.textContent = "נקה";
+                clearBtn.style.display = person.img ? "inline-block" : "none";
+                clearBtn.addEventListener("click", () => {
+                    person.img = null;
+                    clearBtn.style.display = "none";
+                    syncAvatar();
+                    onUpdate();
+                });
+
+                fileInput.addEventListener("change", async () => {
+                    const file = fileInput.files && fileInput.files[0];
+                    if (!file) return;
+                    const img = await loadImageFromFile(file);
+                    if (img) {
+                        person.img = img;
+                        clearBtn.style.display = "inline-block";
+                        syncAvatar();
+                        onUpdate();
+                    }
+                    fileInput.value = "";
+                });
+
+                btns.appendChild(uploadBtn);
+                btns.appendChild(clearBtn);
+
+                if (typeof onRemove === "function") {
+                    const rmBtn = document.createElement("button");
+                    rmBtn.type = "button";
+                    rmBtn.className = "btn-danger-link";
+                    rmBtn.textContent = "הסר";
+                    rmBtn.addEventListener("click", onRemove);
+                    btns.appendChild(rmBtn);
+                }
+
+                row.appendChild(avatar);
+                row.appendChild(fields);
+                row.appendChild(btns);
+                row.appendChild(fileInput);
+                return row;
+            }
+
+            function renderRow1List() {
+                const container = document.getElementById("row1-list");
+                container.innerHTML = "";
+                state.row1.forEach((p, i) => {
+                    container.appendChild(createPersonItem(p, {
+                        indexLabel: i === 7 ? "★" : String(i + 1),
+                        isHighlight: i === 7,
+                        showRank: true,
+                        showRole: true,
+                        onUpdate: scheduleRender
+                    }));
+                });
+            }
+
+            function renderRow2List() {
+                const container = document.getElementById("row2-list");
+                container.innerHTML = "";
+                const halfRight = Math.ceil(state.row2.length / 2);
+
+                const rightHead = document.createElement("div");
+                rightHead.className = "sub-heading";
+                rightHead.textContent = `צד ימין (${halfRight})`;
+                container.appendChild(rightHead);
+
+                state.row2.forEach((p, i) => {
+                    if (i === halfRight) {
+                        const leftHead = document.createElement("div");
+                        leftHead.className = "sub-heading";
+                        leftHead.style.marginTop = "8px";
+                        leftHead.textContent = `צד שמאל (${state.row2.length - halfRight})`;
+                        container.appendChild(leftHead);
+                    }
+                    container.appendChild(createPersonItem(p, {
+                        indexLabel: String(i + 1),
+                        isHighlight: false,
+                        showRank: false,
+                        showRole: true,
+                        onRemove: () => {
+                            state.row2.splice(i, 1);
+                            renderRow2List();
+                            scheduleRender();
+                        },
+                        onUpdate: scheduleRender
+                    }));
+                });
+            }
+
+            function renderClassUI() {
+                const selector = document.getElementById("class-selector");
+                const editor = document.getElementById("class-editor");
+                selector.innerHTML = "";
+                editor.innerHTML = "";
+
+                state.classes.forEach((cls, idx) => {
+                    const pill = document.createElement("button");
+                    pill.type = "button";
+                    pill.className = "class-pill" + (idx === state.activeClassIdx ? " active" : "");
+                    pill.textContent = `${cls.name} (${cls.students.length} תלמידים)`;
+                    pill.addEventListener("click", () => {
+                        state.activeClassIdx = idx;
+                        renderClassUI();
+                    });
+                    selector.appendChild(pill);
+                });
+
+                const cls = state.classes[state.activeClassIdx];
+
+                // Settings Card
+                const settingsCard = document.createElement("div");
+                settingsCard.className = "card";
+
+                const title = document.createElement("div");
+                title.className = "card-title";
+                title.textContent = `הגדרות כיתה: ${cls.name}`;
+                settingsCard.appendChild(title);
+
+                // Count Selector (15-30)
+                const countField = document.createElement("div");
+                countField.className = "field";
+                const countLabel = document.createElement("label");
+                countLabel.textContent = "בחירה מהירה של כמות תלמידים (15 עד 30)";
+                const countSelect = document.createElement("select");
+                for (let n = 15; n <= 30; n++) {
+                    const opt = document.createElement("option");
+                    opt.value = String(n);
+                    opt.textContent = `${n} תלמידים`;
+                    if (n === cls.students.length) opt.selected = true;
+                    countSelect.appendChild(opt);
+                }
+                countSelect.addEventListener("change", () => {
+                    const target = parseInt(countSelect.value, 10);
+                    while (cls.students.length < target) {
+                        cls.students.push({ name: `תלמיד/ה ${cls.students.length + 1}`, img: null });
+                    }
+                    if (cls.students.length > target) {
+                        cls.students.length = target;
+                    }
+                    renderClassUI();
+                    scheduleRender();
+                });
+                countField.appendChild(countLabel);
+                countField.appendChild(countSelect);
+                settingsCard.appendChild(countField);
+
+                // Bulk upload
+                const bulkLabel = document.createElement("label");
+                bulkLabel.className = "btn btn-primary file-label";
+                bulkLabel.textContent = "העלאה מרוכזת של תמונות תלמידים";
+                const bulkInput = document.createElement("input");
+                bulkInput.type = "file";
+                bulkInput.accept = "image/*";
+                bulkInput.multiple = true;
+                bulkInput.className = "hidden-file";
+                bulkInput.addEventListener("change", async () => {
+                    const files = Array.from(bulkInput.files || []);
+                    if (!files.length) return;
+                    let loaded = 0;
+                    for (let i = 0; i < files.length; i++) {
+                        if (i >= cls.students.length) {
+                            cls.students.push({ name: `תלמיד/ה ${i + 1}`, img: null });
+                        }
+                        const img = await loadImageFromFile(files[i]);
+                        if (img) {
+                            cls.students[i].img = img;
+                            const cleanName = files[i].name.replace(/\.[^/.]+$/, "").replace(/[_-]+/g, " ").trim();
+                            if (cleanName) cls.students[i].name = cleanName;
+                            loaded++;
+                        }
+                    }
+                    bulkInput.value = "";
+                    renderClassUI();
+                    scheduleRender();
+                    showToast(`נטענו ${loaded} תמונות לכיתת ${cls.name}`);
+                });
+                bulkLabel.appendChild(bulkInput);
+                settingsCard.appendChild(bulkLabel);
+
+                // Dynamic Add Student button
+                const addStdBtn = document.createElement("button");
+                addStdBtn.type = "button";
+                addStdBtn.className = "btn btn-add";
+                addStdBtn.textContent = "+ הוסף תלמיד";
+                addStdBtn.addEventListener("click", () => {
+                    cls.students.push({ name: `תלמיד/ה ${cls.students.length + 1}`, img: null });
+                    renderClassUI();
+                    scheduleRender();
+                });
+                settingsCard.appendChild(addStdBtn);
+
+                editor.appendChild(settingsCard);
+
+                // Commander / Track Head Card
+                const cmdHeading = document.createElement("div");
+                cmdHeading.className = "sub-heading";
+                cmdHeading.textContent = "מפקד/ת הקורס / ראש המגמה (מעל התלמידים)";
+                editor.appendChild(cmdHeading);
+
+                editor.appendChild(createPersonItem(cls.commander, {
+                    indexLabel: "מפקד",
+                    isHighlight: true,
+                    showRank: true,
+                    showRole: true,
+                    onUpdate: scheduleRender
+                }));
+
+                // Students List
+                const stdHeading = document.createElement("div");
+                stdHeading.className = "sub-heading";
+                stdHeading.style.marginTop = "6px";
+                stdHeading.textContent = `רשימת תלמידים (${cls.students.length})`;
+                editor.appendChild(stdHeading);
+
+                cls.students.forEach((student, i) => {
+                    editor.appendChild(createPersonItem(student, {
+                        indexLabel: String(i + 1),
+                        isHighlight: false,
+                        showRank: false,
+                        showRole: false,
+                        onRemove: () => {
+                            cls.students.splice(i, 1);
+                            renderClassUI();
+                            scheduleRender();
+                        },
+                        onUpdate: scheduleRender
+                    }));
+                });
+            }
+
+            // ===========================
+            // EMBLEM & GENERAL BINDINGS
+            // ===========================
+            function bindEmblemControl(inputId, thumbId, rmId, stateKey, fallbackLabel) {
+                const input = document.getElementById(inputId);
+                const thumb = document.getElementById(thumbId);
+                const rmBtn = document.getElementById(rmId);
+
+                input.addEventListener("change", async () => {
+                    const file = input.files && input.files[0];
+                    if (!file) return;
+                    const img = await loadImageFromFile(file);
+                    if (img) {
+                        state[stateKey] = img;
+                        thumb.innerHTML = "";
+                        const preview = document.createElement("img");
+                        preview.src = img.src;
+                        thumb.appendChild(preview);
+                        rmBtn.style.display = "inline-block";
+                        scheduleRender();
+                    }
+                    input.value = "";
+                });
+
+                rmBtn.addEventListener("click", () => {
+                    state[stateKey] = null;
+                    thumb.textContent = fallbackLabel;
+                    rmBtn.style.display = "none";
+                    scheduleRender();
+                });
+            }
+
+            function initApp() {
+                canvas = document.getElementById("yearbookCanvas");
+                if (!canvas) return;
+                ctx = canvas.getContext("2d");
+
+                // Tab switching
+                document.querySelectorAll(".tab-btn").forEach((btn) => {
+                    btn.addEventListener("click", () => {
+                        const target = btn.dataset.tab;
+                        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+                        document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+                        btn.classList.add("active");
+                        const panel = document.getElementById(`panel-${target}`);
+                        if (panel) panel.classList.add("active");
+                    });
+                });
+
+                // Titles & Year
+                document.getElementById("input-title").addEventListener("input", (e) => {
+                    state.title = e.target.value;
+                    scheduleRender();
+                });
+                document.getElementById("input-subtitle").addEventListener("input", (e) => {
+                    state.subtitle = e.target.value;
+                    scheduleRender();
+                });
+                document.getElementById("input-year").addEventListener("input", (e) => {
+                    state.year = e.target.value;
+                    scheduleRender();
+                });
+
+                // Add teacher button
+                document.getElementById("btn-add-teacher").addEventListener("click", () => {
+                    state.row2.push({
+                        rank: "",
+                        name: `מורה / מדריך ${state.row2.length + 1}`,
+                        role: "מורה / מדריך",
+                        img: null
+                    });
+                    renderRow2List();
+                    scheduleRender();
+                });
+
+                // Background presets
+                document.querySelectorAll(".preset-btn").forEach((btn) => {
+                    btn.addEventListener("click", () => {
+                        document.querySelectorAll(".preset-btn").forEach((b) => b.classList.remove("active"));
+                        btn.classList.add("active");
+                        state.bgPreset = btn.dataset.preset;
+                        state.customBgImg = null;
+                        document.getElementById("btn-rm-bg").style.display = "none";
+                        scheduleRender();
+                    });
+                });
+
+                // Custom background image
+                const bgInput = document.getElementById("input-custom-bg");
+                const bgRmBtn = document.getElementById("btn-rm-bg");
+                bgInput.addEventListener("change", async () => {
+                    const file = bgInput.files && bgInput.files[0];
+                    if (!file) return;
+                    const img = await loadImageFromFile(file);
+                    if (img) {
+                        state.customBgImg = img;
+                        bgRmBtn.style.display = "inline-block";
+                        scheduleRender();
+                        showToast("תמונת הרקע הועלתה בהצלחה");
+                    }
+                    bgInput.value = "";
+                });
+                bgRmBtn.addEventListener("click", () => {
+                    state.customBgImg = null;
+                    bgRmBtn.style.display = "none";
+                    scheduleRender();
+                });
+
+                // 3 Clean Emblems
+                bindEmblemControl("input-logo-right", "thumb-logo-right", "btn-rm-logo-right", "logoRightImg", "בסיס");
+                bindEmblemControl("input-logo-left", "thumb-logo-left", "btn-rm-logo-left", "logoLeftImg", "ביסה״ת");
+                bindEmblemControl("input-logo-center", "thumb-logo-center", "btn-rm-logo-center", "logoCenterImg", "מכללה");
+
+                // Export 4K PNG
+                document.getElementById("btn-export").addEventListener("click", () => {
+                    renderCanvas();
+                    try {
+                        const dataUrl = canvas.toDataURL("image/png");
+                        const a = document.createElement("a");
+                        const safeYear = (state.year || "yearbook").replace(/[^\w\u0590-\u05FF]+/g, "_");
+                        a.download = `תמונת_מחזור_${safeYear}_4K.png`;
+                        a.href = dataUrl;
+                        document.body.appendChild(a);
+                        a.click();
+                        document.body.removeChild(a);
+                        showToast("הקובץ יורד כעת באיכות 4K PNG");
+                    } catch (err) {
+                        showToast("שגיאה בייצוא התמונה");
+                    }
+                });
+
+                // Initialize dynamic lists and draw immediately
+                renderRow1List();
+                renderRow2List();
+                renderClassUI();
+                renderCanvas();
+
+                // Re-render once web fonts finish loading for crisp 4K text
+                if (document.fonts && document.fonts.ready) {
+                    document.fonts.ready.then(() => {
+                        renderCanvas();
+                    });
+                }
+            }
+
+            if (document.readyState === "loading") {
+                document.addEventListener("DOMContentLoaded", initApp);
+            } else {
+                initApp();
+            }
+        })();
+    </script>
+</body>
+</html>
